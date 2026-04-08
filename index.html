@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Royal Birthday Surprise 👑 | Humaid</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at center, #8b0000, #4a0404, #1a0202);
+            --gold: #d4af37;
+            --gold-light: #f9e29d;
+            --vibrant-orange: #ff4500;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { height: 100vh; width: 100%; overflow: hidden; background: var(--bg-gradient); font-family: 'Montserrat', sans-serif; display: flex; justify-content: center; align-items: center; color: #fff; }
+
+        .container { width: 95%; max-width: 450px; position: relative; z-index: 10; }
+
+        .screen { display: none; width: 100%; text-align: center; }
+        .screen.active { display: block; animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- STEP 1: PRANK --- */
+        .royal-title { font-family: 'Cinzel Decorative', cursive; color: var(--gold); font-size: 1.5rem; margin-bottom: 20px; text-shadow: 0 0 15px rgba(212, 175, 55, 0.5); }
+        .prank-zone { height: 280px; width: 100%; position: relative; background: var(--glass); border-radius: 24px; border: 1px solid rgba(212, 175, 55, 0.1); margin-top: 15px; overflow: hidden; }
+        .btn-luxury { position: absolute; padding: 15px 30px; background: linear-gradient(135deg, #d40000, #ff4500); border: none; color: var(--gold-light); font-family: 'Cinzel Decorative', cursive; font-weight: 900; cursor: pointer; border-radius: 8px; transition: 0.2s cubic-bezier(0.19, 1, 0.22, 1); box-shadow: 0 8px 20px rgba(0,0,0,0.5); left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; letter-spacing: 1px; }
+
+        /* --- STEP 2: ENVELOPE --- */
+        .envelope-container { perspective: 1000px; cursor: pointer; margin-top: 15px; }
+        .envelope { width: 100%; height: 200px; background: #6b0000; position: relative; border-radius: 0 0 15px 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); transition: transform 0.5s; }
+        .envelope::before { content: ""; position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 215px solid transparent; border-right: 215px solid transparent; border-top: 100px solid #8b0000; transform-origin: top; transition: transform 0.5s 0.3s; z-index: 4; }
+        @media (max-width: 450px) { .envelope::before { border-left-width: 47vw; border-right-width: 47vw; } }
+        .seal { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); width: 60px; height: 60px; background: radial-gradient(circle, #f9e29d, #d4af37); border-radius: 50%; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); border: 2px solid #8b0000; transition: 0.5s; }
+        .letter { position: absolute; bottom: 10px; left: 5%; width: 90%; height: 0; background: #fffdf5; border-radius: 8px; padding: 0 20px; color: #333; overflow: hidden; transition: all 0.8s 0.6s ease-in-out; z-index: 2; box-shadow: 0 -5px 15px rgba(0,0,0,0.2); text-align: left; font-family: 'Playfair Display', serif; }
+        .letter-text { font-size: 0.9rem; line-height: 1.6; margin-top: 20px; opacity: 0; transition: 0.5s 1.2s; color: #2a0303; }
+        .letter h2 { font-family: 'Cinzel Decorative', cursive; font-size: 1.1rem; color: #8b0000; margin-bottom: 10px; border-bottom: 1px solid #d4af37; padding-bottom: 5px; }
+        .signature { font-family: 'Dancing Script', cursive; text-align: right; margin-top: 15px; font-size: 1.1rem; color: #d40000; }
+        .envelope.open::before { transform: rotateX(180deg); z-index: 1; }
+        .envelope.open .seal { opacity: 0; transform: translateX(-50%) scale(0); }
+        .envelope.open .letter { height: 380px; bottom: 50px; padding: 25px 20px; overflow-y: auto; }
+        .envelope.open .letter-text { opacity: 1; }
+        .btn-next { display: none; margin: 20px auto; padding: 12px 35px; background: var(--gold); border: none; border-radius: 50px; font-family: 'Cinzel Decorative', cursive; font-weight: bold; color: #000; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        /* --- STEP 3: CAKE CUTTING --- */
+        .cake-stage { position: relative; width: 100%; height: 350px; display: flex; justify-content: center; align-items: center; }
+        #cakeCanvas { width: 100%; height: 100%; touch-action: none; cursor: crosshair; } 
+        .slider-wrap { width: 100%; margin-top: 15px; padding: 0 10px; }
+
+        /* --- GAME INTRO IMPROVED --- */
+        .game-intro-card { background: var(--glass); padding: 30px 20px; border-radius: 24px; border: 1px solid rgba(212, 175, 55, 0.2); backdrop-filter: blur(5px); }
+        .game-intro-card p { color: var(--gold-light); font-size: 1.1rem; line-height: 1.5; margin: 15px 0; font-family: 'Playfair Display', serif; }
+        .btn-game-start { padding: 16px 40px; background: linear-gradient(135deg, #d4af37, #b8860b); border: none; border-radius: 50px; font-family: 'Cinzel Decorative', cursive; font-size: 1rem; font-weight: 900; color: #000; cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.4); margin-top: 10px; transition: 0.3s; }
+        .btn-game-start:active { transform: scale(0.95); }
+
+        /* --- MINI GAME --- */
+        #gameCanvas { width: 100%; height: 400px; background: rgba(0,0,0,0.2); border-radius: 20px; touch-action: none; border: 1px solid rgba(212,175,55,0.2); }
+        .score-board { font-family: 'Cinzel Decorative', cursive; color: var(--gold-light); font-size: 1.2rem; margin-bottom: 10px; text-shadow: 0 0 10px var(--vibrant-orange); }
+
+        /* --- STEP 4: FINALE --- */
+        .finale-card { background: rgba(0,0,0,0.4); padding: 40px 20px; border-radius: 20px; border: 2px solid var(--gold); box-shadow: 0 0 30px rgba(212, 175, 55, 0.3); backdrop-filter: blur(10px); position: relative; overflow: hidden; z-index: 10; }
+        .finale-text { font-family: 'Dancing Script', cursive; font-size: 2.8rem; color: var(--gold-light); text-shadow: 0 0 15px var(--vibrant-orange); animation: glow-pulse 2s infinite; }
+        .princess-crown { font-size: 3rem; margin-bottom: 10px; display: block; animation: float-up 3s infinite ease-in-out; }
+        @keyframes glow-pulse { 0% { text-shadow: 0 0 10px var(--gold); } 50% { text-shadow: 0 0 25px var(--vibrant-orange); } 100% { text-shadow: 0 0 10px var(--gold); } }
+        @keyframes float-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        /* Background Sparkles */
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        .sparkle { position: absolute; background: var(--gold-light); border-radius: 50%; opacity: 0.4; animation: drift 8s infinite linear; }
+        @keyframes drift { from { transform: translateY(110vh) rotate(0deg); } to { transform: translateY(-10vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<audio id="bdaySong" loop preload="auto">
+    <source src="https://www.dropbox.com/scl/fi/ys6rqex202b6idghz2wn0/Happy-Bday-Piano-1.mp3?rlkey=0oxi20l1j0cgviyhrchzrugbm&st=rio9cdnz&dl=1" type="audio/mpeg">
+</audio>
+
+<div class="container">
+    <div id="step1" class="screen active">
+        <h1 class="royal-title">A GIFT FOR PRINCESS SHIZA ✨</h1>
+        <div class="prank-zone" id="prankZone">
+            <!-- Requirement 1: Changed text to "OPEN ME" -->
+            <button id="movingBtn" class="btn-luxury">OPEN ME</button>
+        </div>
+    </div>
+
+    <div id="step2" class="screen">
+        <h1 class="royal-title">For Your Eyes Only 👑</h1>
+        <div class="envelope-container" onclick="openEnvelope()">
+            <div class="envelope" id="envelope">
+                <div class="seal">✉️</div>
+                <div class="letter" id="letter">
+                    <h2>HAPPY BIRTHDAY PRINCESS</h2>
+                    <div class="letter-text">
+                        <!-- Requirement 4: Added the full updated letter -->
+                        <p>I've been waiting for this moment for quite some time my love and the day has finally come. <strong>IT'S YOUR BIRTHDAYYY🥳</strong>.</p>
+                        <br>
+                        <p>I'm so grateful to have you in my life and without a doubt i can say <strong>YOU'RE THE BEST THING THAT HAS HAPPENED IN MY LIFE.</strong></p>
+                        <br>
+                        <p>I never would've thought a GIRL could change me the way you've changed me and those are not just some small changes, <strong>PEOPLE HAVE NOTICED THEM TOO💀🤦‍♂️</strong>.</p>
+                        <br>
+                        <p>I can't tell you how much you mean to me (and how mean you are to me😒) and how grateful i am to have you.</p>
+                        <br>
+                        <p>If I ever tell my kids a story of a princess or a fairy trust me <strong>YOU'D BE THE MAIN CHARACTER.</strong></p>
+                        <br>
+                        <p>Having said that i just wanna say one last thing, <strong>YOU'RE PRECIOUS.</strong> Like really really precious, so take care of yourself, stay happy and keep showing off that beautiful smile of yours (to me only).</p>
+                        <div class="signature">WITH LOVE,<br>HUMAID (AKA YOUR ANNOYER)</div>
+                        <button id="finalUnlock" class="btn-next" onclick="goToStep3()">Next: Cut the Cake 🎂</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="step3" class="screen">
+        <h1 class="royal-title">THE CAKE CUTTING 🎂</h1>
+        <div class="cake-stage">
+            <canvas id="cakeCanvas"></canvas>
+        </div>
+        <div class="slider-wrap">
+            <p id="statusMsg" style="margin-top:12px; color: var(--gold-light); font-weight: 500; letter-spacing: 1px;">Drag your finger on the cake to cut it! 🔪</p>
+        </div>
+    </div>
+
+    <div id="gameIntro" class="screen">
+        <div class="game-intro-card">
+            <h1 class="royal-title" style="margin-bottom: 5px;">Royal Challenge!</h1>
+            <p>Catch <strong>19 Hearts</strong> for your 19th Birthday to unlock the final surprise! ❤️</p>
+            <button class="btn-game-start" onclick="startTheGame()">LET'S PLAY 🎮</button>
+        </div>
+    </div>
+
+    <div id="stepGame" class="screen">
+        <div class="score-board" id="scoreBoard">Hearts Collected: 0/19</div>
+        <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <div id="step4" class="screen">
+        <div class="finale-card">
+            <span class="princess-crown">👑</span>
+            <!-- Requirement 5: Updated to "HAPPY 19TH BIRTHDAY MY PRINCESS" -->
+            <div class="finale-text">HAPPY 19TH BIRTHDAY <br> MY PRINCESS! ❤️</div>
+            <p style="color:var(--gold); margin-top:20px; letter-spacing: 3px; font-weight: 300;">YOU ARE TRULY PRECIOUS ✨</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const audio = document.getElementById('bdaySong');
+    const pContainer = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+        const s = document.createElement('div'); s.className = 'sparkle';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.width = s.style.height = Math.random() * 3 + 1 + 'px';
+        s.style.animationDelay = Math.random() * 8 + 's';
+        pContainer.appendChild(s);
+    }
+
+    let clicks = 0;
+    const btn = document.getElementById('movingBtn');
+    const zone = document.getElementById('prankZone');
+    // Requirement 3: Removed 😜 and 🔥 emojis from texts
+    const prankTexts = ["Oops try again!", "Sorry, try again! 🤭", "Catch me! 😂", "TOO SLOW! 🤫", "Almost there!"];
+    
+    btn.addEventListener('click', () => {
+        if (audio.paused) audio.play().catch(e => {});
+        if (clicks < 5) {
+            const maxX = zone.clientWidth - btn.offsetWidth;
+            const maxY = zone.clientHeight - btn.offsetHeight;
+            btn.style.left = Math.random() * maxX + 'px';
+            btn.style.top = Math.random() * maxY + 'px';
+            btn.style.transform = 'none';
+            btn.innerText = prankTexts[clicks % prankTexts.length];
+            // Requirement 2: Fixing "TOO SLOW" overlapping by adding spacing
+            if(btn.innerText.includes("TOO SLOW")) {
+                btn.style.letterSpacing = "4px";
+            } else {
+                btn.style.letterSpacing = "1px";
+            }
+            clicks++;
+        } else {
+            btn.innerText = "✨ SUCCESS! ✨";
+            btn.style.letterSpacing = "1px";
+            btn.style.left = '50%'; btn.style.top = '50%'; btn.style.transform = 'translate(-50%, -50%)';
+            confetti({ particleCount: 100, spread: 70 });
+            setTimeout(() => { document.getElementById('step1').classList.remove('active'); document.getElementById('step2').classList.add('active'); }, 1500);
+        }
+    });
+
+    function openEnvelope() {
+        const env = document.getElementById('envelope');
+        if (!env.classList.contains('open')) {
+            env.classList.add('open');
+            setTimeout(() => { document.getElementById('finalUnlock').style.display = 'block'; }, 2000);
+        }
+    }
+
+    function goToStep3() {
+        document.getElementById('step2').classList.remove('active');
+        document.getElementById('step3').classList.add('active');
+        initDragCake();
+    }
+
+    function initDragCake() {
+        const canvas = document.getElementById('cakeCanvas');
+        const ctx = canvas.getContext('2d');
+        const status = document.getElementById('statusMsg');
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        const imgCake = new Image(); const imgPiece = new Image();
+        imgCake.src = 'https://i.postimg.cc/MTkKR0cx/13aebed3-ed83-4862-8a34-014cce06b142-(1).png';
+        imgPiece.src = 'https://i.postimg.cc/0jzgYSjT/97eaf0bd-5670-4134-b380-e0bdfe3623fc.png';
+        let isDrawing = false, isCutComplete = false, totalDistance = 0, lastPos = null;
+        imgCake.onload = () => { ctx.drawImage(imgCake, canvas.width/2 - 140, canvas.height/2 - 100, 280, 240); };
+
+        function getCoordinates(e) {
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches ? e.touches[0] : e;
+            return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+        }
+
+        canvas.onmousedown = canvas.ontouchstart = (e) => {
+            if (isCutComplete) return;
+            isDrawing = true; lastPos = getCoordinates(e);
+            ctx.beginPath(); ctx.moveTo(lastPos.x, lastPos.y);
+            e.preventDefault();
+        };
+
+        canvas.onmousemove = canvas.ontouchmove = (e) => {
+            if (!isDrawing || isCutComplete) return;
+            const pos = getCoordinates(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.strokeStyle = "#4a0404"; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.stroke();
+            if (lastPos) totalDistance += Math.sqrt(Math.pow(pos.x-lastPos.x, 2) + Math.pow(pos.y-lastPos.y, 2));
+            lastPos = pos;
+            let percent = Math.min(Math.floor((totalDistance / 350) * 100), 100);
+            status.innerText = `Cutting... 🔪 ${percent}%`;
+            if (percent >= 100) { isCutComplete = true; finishCutting(); }
+            e.preventDefault();
+        };
+
+        function finishCutting() {
+            status.innerText = "YUMMY! 🎉🎂";
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.drawImage(imgPiece, canvas.width/2 - 120, canvas.height/2 - 80, 240, 200);
+            confetti({ particleCount: 150, spread: 70 });
+            setTimeout(() => {
+                document.getElementById('step3').classList.remove('active');
+                document.getElementById('gameIntro').classList.add('active');
+            }, 2000);
+        }
+    }
+
+    function startTheGame() {
+        document.getElementById('gameIntro').classList.remove('active');
+        document.getElementById('stepGame').classList.add('active');
+        initHeartGame();
+    }
+
+    function initHeartGame() {
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreBoard = document.getElementById('scoreBoard');
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        let score = 0, hearts = [], particles = [], gameActive = true;
+
+        class Heart {
+            constructor() {
+                this.x = Math.random() * (canvas.width - 60) + 30;
+                this.y = -50;
+                this.speed = Math.random() * 1.5 + 1.8; 
+                this.size = 35;
+            }
+            update() { this.y += this.speed; }
+            draw() { ctx.font = `${this.size}px serif`; ctx.fillText("❤️", this.x, this.y); }
+        }
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.size = Math.random() * 4 + 2;
+                this.speedX = (Math.random() - 0.5) * 6;
+                this.speedY = (Math.random() - 0.5) * 6;
+                this.color = `hsl(${Math.random() * 30 + 350}, 100%, 60%)`;
+                this.alpha = 1;
+            }
+            update() { this.x += this.speedX; this.y += this.speedY; this.alpha -= 0.03; }
+            draw() { ctx.globalAlpha = this.alpha; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+        }
+
+        function handleTouch(e) {
+            if (!gameActive) return;
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches ? e.touches[0] : e;
+            const tx = touch.clientX - rect.left;
+            const ty = touch.clientY - rect.top;
+            
+            let found = false;
+            for (let i = hearts.length - 1; i >= 0; i--) {
+                const heart = hearts[i];
+                const dist = Math.sqrt(Math.pow(tx - heart.x, 2) + Math.pow(ty - heart.y + 15, 2));
+                if (dist < 40 && !found) {
+                    for (let j = 0; j < 8; j++) particles.push(new Particle(heart.x, heart.y));
+                    hearts.splice(i, 1);
+                    score++;
+                    scoreBoard.innerText = `Hearts Collected: ${score}/19`;
+                    found = true; 
+                    if (score >= 19) {
+                        gameActive = false;
+                        confetti({ particleCount: 200, spread: 100 });
+                        setTimeout(showFinalStep, 1200);
+                    }
+                }
+            }
+        }
+
+        canvas.addEventListener('touchstart', (e) => { handleTouch(e); e.preventDefault(); });
+        canvas.addEventListener('mousedown', handleTouch);
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!gameActive && score >= 19) return;
+            hearts.forEach((h, i) => { h.update(); h.draw(); if (h.y > canvas.height + 50) hearts.splice(i, 1); });
+            particles.forEach((p, i) => { p.update(); p.draw(); if (p.alpha <= 0) particles.splice(i, 1); });
+            
+            if (Math.random() < 0.04) hearts.push(new Heart());
+            requestAnimationFrame(animate);
+        }
+        animate();
+    }
+
+    function showFinalStep() {
+        document.getElementById('stepGame').classList.remove('active');
+        document.getElementById('step4').classList.add('active');
+        
+        const colors = ['#d4af37', '#ff4500', '#ffffff', '#ff69b4'];
+        (function frame() {
+            confetti({
+                particleCount: 1,
+                angle: 60,
+                spread: 45,
+                origin: { x: 0, y: 0.7 },
+                colors: colors,
+                ticks: 200
+            });
+            confetti({
+                particleCount: 1,
+                angle: 120,
+                spread: 45,
+                origin: { x: 1, y: 0.7 },
+                colors: colors,
+                ticks: 200
+            });
+            if (document.getElementById('step4').classList.contains('active')) {
+                setTimeout(() => { requestAnimationFrame(frame); }, 150);
+            }
+        }());
+    }
+</script>
+
+</body>
+</html>
